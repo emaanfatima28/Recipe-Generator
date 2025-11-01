@@ -47,16 +47,29 @@ st.markdown("""
 
 @st.cache_resource
 def load_model():
-    model_path = "./gpt2_recipes"
-    
-    if not Path(model_path).exists():
-        st.error(f"❌ Model not found at {model_path}")
-        st.info("Please ensure the 'gpt2_recipes' folder is in the same directory as this app.")
-        st.stop()
-    
     try:
-        tokenizer = GPT2TokenizerFast.from_pretrained(model_path)
-        model = GPT2LMHeadModel.from_pretrained(model_path)
+        model_name = "emaanfatima28/recipe-generator-gpt2"
+        tokenizer = GPT2TokenizerFast.from_pretrained(model_name)
+        model = GPT2LMHeadModel.from_pretrained(model_name)
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        model.to(device)
+        model.eval()
+        return tokenizer, model, device
+    except Exception as e:
+        st.error(f"❌ Error loading model from Hugging Face: {e}")
+        st.stop()
+
+@st.cache_resource
+def load_model():
+    try:
+        model_path = Path("./gpt2_recipes")
+        if model_path.exists():
+            model_name = str(model_path)
+        else:
+            model_name = "emaanfatima28/recipe-generator-gpt2"
+
+        tokenizer = GPT2TokenizerFast.from_pretrained(model_name)
+        model = GPT2LMHeadModel.from_pretrained(model_name)
         device = "cuda" if torch.cuda.is_available() else "cpu"
         model.to(device)
         model.eval()
@@ -64,6 +77,7 @@ def load_model():
     except Exception as e:
         st.error(f"❌ Error loading model: {e}")
         st.stop()
+
 
 def generate_recipe(prompt, tokenizer, model, device):
     try:
